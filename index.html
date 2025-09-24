@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastermind</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Mastermind</h1>
+    <div id="game-board">
+        <div id="solution" class="row"></div>
+        <div id="guesses"></div>
+    </div>
+    <div id="color-selection">
+        <div class="color-box" style="background-color: red;" data-color="red"></div>
+        <div class="color-box" style="background-color: green;" data-color="green"></div>
+        <div class="color-box" style="background-color: blue;" data-color="blue"></div>
+        <div class="color-box" style="background-color: yellow;" data-color="yellow"></div>
+        <div class="color-box" style="background-color: purple;" data-color="purple"></div>
+        <div class="color-box" style="background-color: orange;" data-color="orange"></div>
+    </div>
+    <button id="check-button">Check</button>
+    <button id="restart-button">Restart</button>
+    <p id="message"></p>
+
+    <script src="script.js"></script>
+</body>
+</html>

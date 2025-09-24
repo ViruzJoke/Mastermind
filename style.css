@@ -1,0 +1,74 @@
+body {
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #f0f0f0;
+}
+
+#game-board {
+    margin: 20px 0;
+    border: 2px solid #333;
+    padding: 10px;
+}
+
+.row {
+    display: flex;
+    margin-bottom: 5px;
+}
+
+.cell, .color-box, .feedback-peg {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    margin: 2px;
+    cursor: pointer;
+}
+
+#solution .cell {
+    background-color: #fff;
+}
+
+#color-selection {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.feedback {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+}
+
+.feedback-peg {
+    width: 15px;
+    height: 15px;
+}
+
+.black-peg {
+    background-color: black;
+}
+
+.white-peg {
+    background-color: white;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+#message {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 10px;
+    min-height: 25px;
+}
