@@ -4,8 +4,7 @@ const maxGuesses = 10;
 
 let secretCode = [];
 let currentGuess = [];
-let guessHistory = [];
-let currentGuessRow;
+let currentRowIndex = 0;
 
 const solutionDiv = document.getElementById("solution");
 const guessesDiv = document.getElementById("guesses");
@@ -17,7 +16,7 @@ const messageEl = document.getElementById("message");
 function initGame() {
     secretCode = generateSecretCode();
     currentGuess = [];
-    guessHistory = [];
+    currentRowIndex = 0;
     guessesDiv.innerHTML = '';
     messageEl.textContent = '';
     checkButton.disabled = false;
@@ -31,7 +30,12 @@ function initGame() {
         solutionDiv.appendChild(cell);
     }
 
-    createNewGuessRow();
+    // Create all guess rows at the start
+    for (let i = 0; i < maxGuesses; i++) {
+        createGuessRow(i);
+    }
+
+    activateCurrentRow();
 }
 
 function generateSecretCode() {
@@ -43,14 +47,10 @@ function generateSecretCode() {
     return code;
 }
 
-function createNewGuessRow() {
-    if (guessHistory.length >= maxGuesses) {
-        endGame(false);
-        return;
-    }
-    currentGuess = [];
+function createGuessRow(rowIndex) {
     const guessRow = document.createElement("div");
     guessRow.classList.add("row", "guess-row");
+    guessRow.dataset.rowIndex = rowIndex;
 
     const cellsContainer = document.createElement('div');
     cellsContainer.classList.add('row');
@@ -58,7 +58,7 @@ function createNewGuessRow() {
     for (let i = 0; i < codeLength; i++) {
         const cell = document.createElement("div");
         cell.classList.add("cell");
-        cell.addEventListener('click', () => handleCellClick(cell, i));
+        cell.dataset.cellIndex = i;
         cellsContainer.appendChild(cell);
     }
     guessRow.appendChild(cellsContainer);
@@ -68,50 +68,75 @@ function createNewGuessRow() {
     guessRow.appendChild(feedbackContainer);
 
     guessesDiv.appendChild(guessRow);
-    currentGuessRow = guessRow;
 }
 
-function handleCellClick(cell, index) {
-    // Simple implementation: allow cycling through colors on click
-    const currentColorIndex = colors.indexOf(currentGuess[index]);
+function activateCurrentRow() {
+    const rows = guessesDiv.querySelectorAll('.guess-row');
+    rows.forEach((row, index) => {
+        const cells = row.querySelectorAll('.cell');
+        if (index === currentRowIndex) {
+            row.classList.add('active-row');
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+                cell.style.cursor = 'pointer';
+            });
+        } else {
+            row.classList.remove('active-row');
+            cells.forEach(cell => {
+                cell.removeEventListener('click', handleCellClick);
+                cell.style.cursor = 'default';
+            });
+        }
+    });
+    currentGuess = new Array(codeLength).fill(null);
+}
+
+function handleCellClick(event) {
+    const cell = event.target;
+    const cellIndex = parseInt(cell.dataset.cellIndex);
+
+    const currentColor = currentGuess[cellIndex];
+    const currentColorIndex = colors.indexOf(currentColor);
     const nextColorIndex = (currentColorIndex + 1) % colors.length;
     const newColor = colors[nextColorIndex];
+
     cell.style.backgroundColor = newColor;
-    currentGuess[index] = newColor;
+    currentGuess[cellIndex] = newColor;
 }
 
 colorSelectionDiv.addEventListener('click', (e) => {
     if (e.target.classList.contains('color-box')) {
         const color = e.target.dataset.color;
-        const firstEmptyCell = Array.from(currentGuessRow.querySelectorAll('.cell')).find(c => !c.style.backgroundColor);
-        if (firstEmptyCell) {
-            const cellIndex = Array.from(currentGuessRow.querySelectorAll('.cell')).indexOf(firstEmptyCell);
-            firstEmptyCell.style.backgroundColor = color;
-            currentGuess[cellIndex] = color;
+        const currentRow = guessesDiv.querySelector(`[data-row-index='${currentRowIndex}']`);
+        const cells = currentRow.querySelectorAll('.cell');
+        
+        const firstEmptyIndex = currentGuess.indexOf(null);
+        if (firstEmptyIndex !== -1) {
+            cells[firstEmptyIndex].style.backgroundColor = color;
+            currentGuess[firstEmptyIndex] = color;
         }
     }
 });
 
 function checkGuess() {
-    if (currentGuess.length !== codeLength || currentGuess.some(c => !c)) {
+    if (currentGuess.some(c => c === null)) {
         messageEl.textContent = "Please fill all circles in your guess.";
         return;
     }
     messageEl.textContent = "";
 
     const { blackPegs, whitePegs } = getFeedback(currentGuess, secretCode);
-
     renderFeedback(blackPegs, whitePegs);
-    guessHistory.push(currentGuess);
-
-    // Make current row unclickable
-    const cells = currentGuessRow.querySelectorAll('.cell');
-    cells.forEach(cell => cell.style.pointerEvents = 'none');
 
     if (blackPegs === codeLength) {
         endGame(true);
     } else {
-        createNewGuessRow();
+        currentRowIndex++;
+        if (currentRowIndex >= maxGuesses) {
+            endGame(false);
+        } else {
+            activateCurrentRow();
+        }
     }
 }
 
@@ -145,7 +170,8 @@ function getFeedback(guess, code) {
 }
 
 function renderFeedback(blackPegs, whitePegs) {
-    const feedbackContainer = currentGuessRow.querySelector('.feedback');
+    const currentRow = guessesDiv.querySelector(`[data-row-index='${currentRowIndex}']`);
+    const feedbackContainer = currentRow.querySelector('.feedback');
     feedbackContainer.innerHTML = '';
     for (let i = 0; i < blackPegs; i++) {
         const peg = document.createElement('div');
